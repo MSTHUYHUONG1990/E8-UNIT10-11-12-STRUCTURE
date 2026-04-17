@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm TA 8 - Unit 10,11,12 (Structure)</title>
+<style>
+body{font-family:Arial;background:#ecfeff;margin:0}
+.container{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:14px;box-shadow:0 6px 15px rgba(0,0,0,.1);margin-bottom:20px}
+h1{text-align:center;color:#0891b2}
+input,button{padding:10px;margin:6px 0;width:100%;border-radius:8px;border:1px solid #ccc}
+button{background:#0891b2;color:#fff;border:none;font-weight:bold}
+button:hover{background:#0e7490}
+.question{margin-bottom:15px;padding:10px;border-bottom:1px solid #ddd}
+.correct{color:green}
+.wrong{color:red}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+@media(max-width:600px){.container{padding:10px}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Trắc nghiệm Structure - Tiếng Anh 8 (Unit 10-11-12)</h1>
+<div id="start" class="card">
+<input id="name" placeholder="Nhập họ tên">
+<input id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+<div id="quiz" class="card" style="display:none"></div>
+<div id="result" class="card" style="display:none"></div>
+<div class="card">
+<h3>Bảng kết quả</h3>
+<table id="table"></table>
+<button onclick="clearData()">Xóa bảng</button>
+</div>
+</div>
+<script>
+
+const words=[
+"Make a video call","Let's + V(bare)","Need to do sth","A piece of cake","Take advantage of sth","Connect with sb","Move up / Move down","Focus on","Zoom in / Zoom out","Go smoothly","That's exactly how I feel","Instead of","In person","Face to face","Be ready for sth","Regardless of sth","To a certain extent","Means of communication","Keep in contact","Without + Ving/N","Find a cure for sth","Carry out","Check attendance","Be able to do sth","Give sb feedback","Complain about sth","Study face-to-face","At times","Find it + adj + to V","Make time for sth","Motivate sb to do sth","Be tired of doing sth","Provide sb with sth","Break down","Force sb to do sth","Manage to do sth","Stop sb from doing sth","Be sure about sth","Take over","At least","Be different from"
+];
+
+const meanings=[
+"gọi video","hãy...","cần làm gì","dễ như ăn bánh","tận dụng","kết nối với","di chuyển lên/xuống","tập trung vào","phóng to/thu nhỏ","diễn ra suôn sẻ","đó chính là cảm giác của tôi","thay vì","trực tiếp","mặt đối mặt","sẵn sàng cho","bất kể","ở mức độ nào đó","phương tiện giao tiếp","giữ liên lạc","không có","tìm ra cách chữa","thực hiện","điểm danh","có thể làm","phản hồi","phàn nàn về","học trực tiếp","đôi khi","thấy... là","dành thời gian cho","thúc đẩy ai làm gì","chán việc gì","cung cấp cho","hỏng","bắt ai làm gì","xoay xở làm được","ngăn ai làm gì","chắc chắn về","tiếp quản","ít nhất","khác với"
+];
+
+let answers=[];
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let cls=document.getElementById("class").value;
+if(!name||!cls){alert("Nhập đủ thông tin");return}
+document.getElementById("start").style.display="none";
+document.getElementById("quiz").style.display="block";
+renderQuiz();
+}
+
+function renderQuiz(){
+let html="";
+for(let i=0;i<41;i++){
+let correct=meanings[i];
+let opts=[correct];
+while(opts.length<4){
+let rand=meanings[Math.floor(Math.random()*41)];
+if(!opts.includes(rand)) opts.push(rand);
+}
+opts.sort(()=>Math.random()-0.5);
+answers[i]=opts.indexOf(correct);
+html+=`<div class='question'><b>${i+1}. ${words[i]}</b><br>`;
+opts.forEach((o,j)=>{
+html+=`<label><input type='radio' name='q${i}' value='${j}'> ${o}</label><br>`;
+});
+html+="</div>";
+}
+html+="<button onclick='submitQuiz()'>Nộp bài</button> <button onclick='location.reload()'>Làm lại</button>";
+document.getElementById("quiz").innerHTML=html;
+}
+
+function submitQuiz(){
+let correct=0; let detail="";
+for(let i=0;i<41;i++){
+let q=document.querySelector(`input[name=q${i}]:checked`);
+if(q && q.value==answers[i]){
+correct++;
+detail+=`<p class='correct'>Câu ${i+1}: Đúng</p>`;
+}else{
+detail+=`<p class='wrong'>Câu ${i+1}: Sai (Đáp án: ${meanings[i]})</p>`;
+}
+}
+let score=(correct/41*10).toFixed(2);
+let res=`<h3>Kết quả</h3><p>Đúng: ${correct}/41</p><p>Điểm: ${score}</p>${detail}`;
+document.getElementById("result").innerHTML=res;
+document.getElementById("result").style.display="block";
+saveResult(correct,score);
+loadTable();
+}
+
+function saveResult(c,s){
+let data=JSON.parse(localStorage.getItem("quizStructure8")||"[]");
+data.push({name:document.getElementById("name").value,class:document.getElementById("class").value,correct:c,score:s,time:new Date().toLocaleString()});
+localStorage.setItem("quizStructure8",JSON.stringify(data));
+}
+
+function loadTable(){
+let data=JSON.parse(localStorage.getItem("quizStructure8")||"[]");
+let html="<tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>";
+data.forEach((d,i)=>{
+html+=`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.class}</td><td>${d.correct}</td><td>${d.score}</td><td>${d.time}</td></tr>`;
+});
+document.getElementById("table").innerHTML=html;
+}
+
+function clearData(){localStorage.removeItem("quizStructure8");loadTable();}
+
+loadTable();
+
+</script>
+</body>
+</html>
